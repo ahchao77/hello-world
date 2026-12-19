@@ -1,0 +1,25 @@
+{
+  "name": "autocount-readonly-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for AutoCount Accounting 2.x (S/O, D/O, invoice lookups)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js",
+    "test:sql": "TEST_SQL=1 node --test --test-concurrency=1 test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "mssql": "^12.8.9",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "bin": {
+    "autocount-readonly-mcp": "src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}
