@@ -1,0 +1,7 @@
+{
+  "server": "MAIN-SERVER-PC",
+  "instance": "A2006",
+  "database": "AED_YOURBOOK",
+  "user": "claude_readonly",
+  "maxRows": 200
+}
