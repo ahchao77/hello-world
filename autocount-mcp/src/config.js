@@ -39,6 +39,11 @@ export const DEFAULT_SCHEMA = {
     fromDocNo: 'FromDocNo',
     fromDocDtlKey: 'FromDocDtlKey',
   },
+  // AutoCount's own running total of qty already transferred out of an S/O or
+  // D/O line (spelled this way in AutoCount). When present it is the source of
+  // truth for outstanding qty; it also reflects Cancel S/O and cancelled
+  // invoices. Without it the server falls back to summing linked child lines.
+  transferedQtyColumn: 'TransferedQty',
   // Value of the header "cancelled" column that means the document is void.
   cancelledValue: 'T',
   // Value written in a child line's FromDocType when it was transferred from

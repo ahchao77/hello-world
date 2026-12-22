@@ -26,6 +26,9 @@ export async function prepare(cfg, db) {
     readOnlyLogin: true,
     documentTypes: report.docTypes,
     transfers: schema.transfers,
+    outstandingMethod: Object.fromEntries(
+      Object.entries(schema.transferedQty).map(([k, c]) => [k, c ? `AutoCount ${c} column` : 'linked documents']),
+    ),
     transferCodesInConfig: schema.fromDocTypeCodes,
     transferCodesSeenInData: await transferCodes(db, schema),
     warnings: report.warnings,

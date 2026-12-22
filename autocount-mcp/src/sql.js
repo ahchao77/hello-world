@@ -23,6 +23,8 @@ function notCancelled(alias, s) {
 // SUM of qty already transferred out of parent line p (of parentType) into
 // every child document type, ignoring cancelled child documents.
 export function transferredExpr(s, parentType, pAlias = 'd') {
+  const own = s.transferedQty?.[parentType];
+  if (own) return `COALESCE(${pAlias}.${q(own)}, 0)`;
   const children = (s.transfers[parentType] ?? []).filter((t) => s.docTypes[t]);
   if (!children.length) return '0';
   const parts = children.map((ct, i) => {

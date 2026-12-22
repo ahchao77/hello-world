@@ -24,7 +24,8 @@ ${['SO', 'DO', 'IV']
       DebtorName NVARCHAR(100), Cancelled CHAR(1), NetTotal DECIMAL(18,2), Ref NVARCHAR(30));
     CREATE TABLE [${t}Dtl] (DtlKey BIGINT PRIMARY KEY, DocKey BIGINT, Seq INT, ItemCode NVARCHAR(30), Description NVARCHAR(100),
       UOM NVARCHAR(8), Qty DECIMAL(18,4), FOCQty DECIMAL(18,4), UnitPrice DECIMAL(18,4), SubTotal DECIMAL(18,2),
-      FromDocType NVARCHAR(2), FromDocNo NVARCHAR(30), FromDocDtlKey BIGINT);`,
+      FromDocType NVARCHAR(2), FromDocNo NVARCHAR(30), FromDocDtlKey BIGINT
+      ${t === 'IV' ? '' : ', TransferedQty DECIMAL(18,4)'});`,
   )
   .join('\n')}
 `;
@@ -36,22 +37,22 @@ INSERT ItemUOM VALUES ('ITEM1','PCS',1,10),('ITEM1','CTN',20,190),('ITEM2','PCS'
 INSERT SO VALUES (1,'SO-0001','2026-12-01','300-A001','Alpha Trading','F',125,NULL),
                  (2,'SO-0002','2026-12-02','300-B001','Beta Motor (Outstation)','F',50,NULL),
                  (3,'SO-0003','2026-12-03','300-A001','Alpha Trading','T',10,NULL);
-INSERT SODtl VALUES (11,1,1,'ITEM1','Brake pad','PCS',10,0,10,100,NULL,NULL,NULL),
-                    (12,1,2,'ITEM2','Oil filter','PCS',5,0,5,25,NULL,NULL,NULL),
-                    (21,2,1,'ITEM1','Brake pad','PCS',5,0,10,50,NULL,NULL,NULL),
-                    (31,3,1,'ITEM1','Brake pad','PCS',1,0,10,10,NULL,NULL,NULL);
+INSERT SODtl VALUES (11,1,1,'ITEM1','Brake pad','PCS',10,0,10,100,NULL,NULL,NULL,10),
+                    (12,1,2,'ITEM2','Oil filter','PCS',5,0,5,25,NULL,NULL,NULL,3),
+                    (21,2,1,'ITEM1','Brake pad','PCS',5,0,10,50,NULL,NULL,NULL,5),
+                    (31,3,1,'ITEM1','Brake pad','PCS',1,0,10,10,NULL,NULL,NULL,0);
 INSERT DO VALUES (101,'DO-0001','2026-12-05','300-A001','Alpha Trading','F',115,NULL),
                  (102,'DO-0002','2026-12-06','300-A001','Alpha Trading','F',40,NULL);
-INSERT DODtl VALUES (1011,101,1,'ITEM1','Brake pad','PCS',10,0,10,100,'SO','SO-0001',11),
-                    (1012,101,2,'ITEM2','Oil filter','PCS',3,0,5,15,'SO','SO-0001',12),
-                    (1021,102,1,'ITEM1','Brake pad','PCS',4,0,10,40,NULL,NULL,NULL);
+INSERT DODtl VALUES (1011,101,1,'ITEM1','Brake pad','PCS',10,0,10,100,'SO','SO-0001',11,10),
+                    (1012,101,2,'ITEM2','Oil filter','PCS',3,0,5,15,'SO','SO-0001',12,0),
+                    (1021,102,1,'ITEM1','Brake pad','PCS',4,0,10,40,NULL,NULL,NULL,4);
 INSERT IV VALUES (201,'IV-0001','2026-12-07','300-A001','Alpha Trading','F',100,NULL),
                  (202,'IV-0002','2026-12-07','300-A001','Alpha Trading','T',15,NULL),
                  (203,'IV-0003','2026-12-08','300-A001','Alpha Trading','F',40,NULL),
                  (204,'IV-0004','2026-12-08','300-B001','Beta Motor (Outstation)','F',70,NULL);
 INSERT IVDtl VALUES (2011,201,1,'ITEM1','Brake pad','PCS',10,0,10,100,'DO','DO-0001',1011),
                     (2021,202,1,'ITEM2','Oil filter','PCS',3,0,5,15,'DO','DO-0001',1012),
-                    (2031,203,1,'ITEM1','Brake pad','PCS',4,0,10,40,'DO','DO-0002',1021),
+                    (2031,203,1,'ITEM1','Brake pad','PCS',4,0,10,40,'DO','DO-0002',999999),
                     (2041,204,1,'ITEM1','Brake pad','PCS',5,0,10,50,'SO','SO-0002',21),
                     (2042,204,2,'SHIP','Shipping charge','UNIT',1,0,20,20,NULL,NULL,NULL);
 `;

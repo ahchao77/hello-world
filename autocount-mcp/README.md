@@ -75,8 +75,7 @@ if a required one is absent. Then check these by hand against AutoCount itself:
 
 ## Known limits
 
-- **Cancel S/O documents are not yet subtracted** from S/O outstanding qty. AutoCount's Cancel S/O lowers what is still open; check how your data stores it before trusting S/O outstanding figures.
-- Outstanding qty assumes the later document uses the same UOM as the original line.
+- Outstanding qty comes from AutoCount's own `TransferedQty` on each S/O and D/O line (`autocount_status` shows `outstandingMethod`). On the first real database, matching invoice lines back by `FromDocDtlKey` gave wrong answers, so that is only a fallback when the column is missing. In fallback mode, Cancel S/O is not subtracted and the later document is assumed to use the same UOM.
 - FOC qty is shown but not included in outstanding qty.
 - Results are capped at `maxRows` (default 200) lines or documents per call.
 - What Claude looks up (customer names, prices, quantities) is sent to Claude to answer you.

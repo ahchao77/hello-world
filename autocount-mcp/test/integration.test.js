@@ -154,3 +154,29 @@ test('bad input is rejected cleanly', { skip: !enabled }, async () => {
   const c = await call('autocount_get_document', { docType: 'CS', docNo: 'CS-1' });
   assert.match(c.error, /not available/);
 });
+
+test('outstanding uses AutoCount TransferedQty, even when line links are unreliable', { skip: !enabled }, async () => {
+  const s = await call('autocount_status');
+  assert.deepEqual(s.outstandingMethod, { SO: 'AutoCount TransferedQty column', DO: 'AutoCount TransferedQty column' });
+  // IV-0003's FromDocDtlKey does not point at DO-0002's line, as seen in real data.
+  const d = await call('autocount_get_document', { docType: 'DO', docNo: 'DO-0002' });
+  assert.equal(d.fullyTransferred, true);
+  const dos = await call('autocount_list_outstanding', { docType: 'DO' });
+  assert.deepEqual(dos.documents.map((x) => x.docNo), ['DO-0001']);
+});
+
+test('falls back to linked documents when TransferedQty is absent', { skip: !enabled }, async () => {
+  const cfg = { ...DEFAULTS, ...cfgFor('claude_readonly', RO_PASSWORD) };
+  cfg.schema = { ...DEFAULTS.schema, transferedQtyColumn: 'NoSuchColumn' };
+  const db2 = await connect(cfg);
+  try {
+    const { schema, status } = await prepare(cfg, db2);
+    assert.equal(status.outstandingMethod.DO, 'linked documents');
+    const { createTools } = await import('../src/tools.js');
+    const t = createTools({ db: db2, schema, cfg });
+    const d = await t.getDocument({ docType: 'DO', docNo: 'DO-0001' });
+    assert.deepEqual(d.lines.map((l) => l.outstandingQty), [0, 3]);
+  } finally {
+    await db2.close();
+  }
+});

@@ -96,6 +96,17 @@ export async function resolveSchema(db, base) {
       Object.entries(base.transfers).map(([p, cs]) => [p, cs.filter((c) => docTypes[c])]),
     ),
   };
+  // Per source type: use AutoCount's own TransferedQty column where it exists.
+  schema.transferedQty = {};
+  for (const k of Object.keys(base.transfers)) {
+    const t = docTypes[k];
+    const want = String(base.transferedQtyColumn ?? '').toLowerCase();
+    const real = t && want ? cols.get(t.detail.toLowerCase())?.get(want) : undefined;
+    schema.transferedQty[k] = real ?? null;
+    if (t && !real) {
+      report.warnings.push(`${k}: no ${base.transferedQtyColumn} column; outstanding qty is worked out from linked documents instead`);
+    }
+  }
   for (const g of ['debtor', 'item', 'itemUom']) {
     const t = base[g];
     if (!has(t.table)) {
